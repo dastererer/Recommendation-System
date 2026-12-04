@@ -1,4 +1,3 @@
-
 kagglehub
 pandas
 nltk
@@ -8,3 +7,7 @@ faiss-cpu
 joblib
 optimum.onnxruntime
 requests
+python-dotenv
+protobuf
+scikit-learn
+xgboost
