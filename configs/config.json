@@ -1,0 +1,60 @@
+{
+  "save_dir": "data/processed",
+  "categories_path": "data/reference/categories.json",
+  "skills_path": "data/reference/skills.json",
+  "raw_jobs_path": "data/raw/Final_Upwork_Dataset.csv",
+  "raw_profiles_dir": "data/raw/profiles",
+  "artifacts_dir": "artifacts/retrieval",
+  "cols_to_drop_jobs":
+                    [
+                      "Posted_from",
+                      "Job_URL",
+                      "Search_Keyword",
+                      "Posted_from",
+                      "Category1_URL_search",
+                      "Category2_URL_search",
+                      "Category3_URL_search",
+                      "Category4_URL_search",
+                      "Category5_URL_search",
+                      "Category6_URL_search",
+                      "Category7_URL_search",
+                      "Category8_URL_search",
+                      "Category9_URL_search",
+                      "Freelancers_Num",
+                      "Connects_Num",
+                      "New_Connects_Num",
+                      "Payment_Situation",
+                      "Enterprise_Client",
+                      "Freelancers_Num",
+                      "Connects_Num",
+                      "New_Connects_Num",
+                      "Hourly_Rate",
+                      "highlight"],
+  "cols_to_drop_profiles": 
+                    [
+                      "level_source",
+                      "level_evidence",
+                      "rate_currency",
+                      "rate_unit",
+                      "jss",
+                      "earnings_precision",
+                      "profile_url",
+                      "fetched_at"
+                    ],
+
+  "use_stopwords": true,
+  "model_name": "nomic-ai/nomic-embed-text-v1.5",
+  "batch_size":8,
+  "api": "http://localhost:12176",
+  "endpoints":
+              [
+                "/api/jobs",
+                "/api/profiles/{id}/freelancer",
+                "/api/profiles/{id}/employer",
+                "/api/reviews/user/{id}/rating",
+                "/api/profiles/{id}/skills",
+                "/api/jobapplications",
+                "/api/jobapplications/job/{id}",
+                "/api/payments"
+              ]
+}
