@@ -182,3 +182,13 @@ def preprocess_profiles(junior_df, mid_df, senior_df, cols_to_drop, stop_words):
 
     return df_merged
 
+def preprocess_categories(categories, stop_words):
+    df_categories = pd.DataFrame(categories.items(), columns=["name", "description"])
+
+    df_categories["name"] = df_categories["name"].apply(clean_raw_text, args=(stop_words,))
+    df_categories["description"] = df_categories["description"].apply(clean_raw_text, args=(stop_words,))
+    df_categories["text_for_embeddings"] = (
+            "query: Name: " + df_categories["name"].fillna("")
+            + ". Description: " + df_categories["description"].fillna("")
+    )
+    return df_categories
