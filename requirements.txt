@@ -5,9 +5,9 @@ numpy
 sentence-transformers
 faiss-cpu
 joblib
-optimum.onnxruntime
 requests
 python-dotenv
 protobuf
 scikit-learn
 xgboost
+optimum[onnxruntime]
