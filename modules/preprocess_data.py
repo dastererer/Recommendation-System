@@ -189,6 +189,10 @@ def process_upwork_dataset(
         + ". Description: " + df["description"].fillna("")
     )
 
+    df = df.loc[(df["is_hourly"] == 1) & df["hour_rate"].notna()].reset_index(drop=True)
+    df = drop_columns(df, ["is_hourly", "job_cost"])
+
+
     return df
 
 
