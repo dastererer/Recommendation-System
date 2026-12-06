@@ -118,6 +118,18 @@ def make_pairs(df_jobs, df_profiles, jobs_index, profile_embedding, metadata):
                 if abs(a.experience_score - b.experience_score) >= 0.5 and rank_gap <= 3:
                     valid_pair = True
 
+            if pd.notna(a.competition_score) and pd.notna(b.competition_score):
+                if rank_gap <= 3 and abs(a.competition_score - b.competition_score) >= 0.4 - 0.01:
+                    valid_pair = True
+
+            if pd.notna(a.rating_score) and pd.notna(b.rating_score):
+                if b.rating_score - a.rating_score >= 0.06 and rank_gap >= 10:
+                    valid_pair = True
+
+            if pd.notna(a.spend_score) and pd.notna(b.spend_score):
+                if b.spend_score - a.spend_score >= 0.40 and rank_gap >= 10:
+                    valid_pair = True
+
             pair = {
                 "profile_id": profile_id,
                 "job_1_id": a.job_id,
