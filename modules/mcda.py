@@ -39,6 +39,15 @@ def rate_score(job_rate: float | None, expected_rate: float | None) -> float | N
 
     return min(job_rate / expected_rate, 1.0)
 
+def competition_score(applicants_num_ass: int):
+    return 1 - applicants_num_ass / 5
+
+def rating_score(job_rating: float, feedback_num: int, avg_rating: float=4.828):
+    return ((feedback_num * job_rating) + (10 * avg_rating)) / (5 * (feedback_num + 10))
+
+def spend_score(spent_historical: float, spent_historical_95: float):
+    return min((np.log(1 + spent_historical))/(np.log(1 + spent_historical_95)), 1)
+
 def experience_score(job_experience: str, freelancer_experience: str):
     return EXPERIENCE_COMPATIBILITY.get(freelancer_experience, {}).get(job_experience)
 
