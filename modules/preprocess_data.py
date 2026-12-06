@@ -123,7 +123,6 @@ def process_upwork_dataset(
     payment_mapping,
     time_limitation_mapping,
     stop_words: Collection[str] = (),
-    random_state: int = 42,
 ) -> pd.DataFrame:
     # Row Filtering
     df = df.dropna(subset=["Description", "Job Title"])
@@ -146,9 +145,7 @@ def process_upwork_dataset(
     df["level"] = df["EX_level_demand"].replace({"Expert": "senior", "Intermediate": "mid", "Entry level": "junior"})
 
     # Feature Mapping
-    df["applicants_num"] = _sample_applicants(
-        df["Applicants_Num"], applicants_mapping, random_state=random_state
-    )
+    df["applicants_num"] = df["Applicants_Num"].map(applicants_mapping)
     df["is_hourly"] = df["Payment_type"].map(payment_mapping).fillna(-1).astype(int)
 
     # Rate & Budget Calculation
@@ -224,6 +221,8 @@ def preprocess_profiles(junior_df, mid_df, senior_df, cols_to_drop, stop_words):
         + ". Skills: " + df_merged["skills"].str.join(", ")
         + ". Overview: " + df_merged["overview"].fillna("")
     )
+
+
 
     return df_merged
 
