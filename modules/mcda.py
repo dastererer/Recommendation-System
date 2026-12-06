@@ -53,3 +53,88 @@ def experience_score(job_experience: str, freelancer_experience: str):
 
 
 
+def make_pairs(df_jobs, df_profiles, jobs_index, profile_embedding, metadata):
+    from modules.loader import Data
+
+    rng = random.Random(42)
+    pairs = []
+
+    semantic_score, job_indices = jobs_index.search(profile_embedding, k=50)
+
+    job_id_by_embedding = metadata.set_index("embedding_id")["id"]
+    profile_ids = df_profiles["id"]
+
+    candidates = [
+        {
+            "profile_id": profile_id,
+            "job_id": int(job_id_by_embedding.at[embedding_id]),
+            "rank": rank,
+            "semantic_score": float(score),
+        }
+        for profile_id, scores, indices in zip(
+            profile_ids, semantic_score, job_indices, strict=True
+        )
+        for rank, (score, embedding_id) in enumerate(
+            zip(scores, indices, strict=True), start=1
+        )
+        if embedding_id != -1
+    ]
+
+    avg_rating = df_jobs.loc[df_jobs["feedback_num"] > 0, "rating"].mean()
+    spent_95 = df_jobs["spent"].quantile(0.95)
+
+    data = Data(
+        df_profiles.to_dict("records"),
+        df_jobs.to_dict("records"),
+        candidates,
+        avg_rating,
+        spent_95
+    )
+
+
+    criteria = pd.DataFrame(data.criteria)
+
+    for profile_id, group in criteria.groupby("profile_id"):
+        remaining = []
+        jobs = group.sort_values("rank").itertuples(index=False)
+
+
+        for a, b in combinations(jobs, 2):
+            rank_gap = b.rank - a.rank
+            valid_pair = False
+
+            if pd.notna(a.coverage) and pd.notna(b.coverage):
+                if rank_gap <= 5 and abs(a.coverage - b.coverage) >= 0.30:
+                    valid_pair = True
+
+                if rank_gap >= 20 and b.coverage - a.coverage >= 0.30:
+                    valid_pair = True
+
+            if pd.notna(a.rate_score) and pd.notna(b.rate_score):
+                if rank_gap <= 3 and max(a.rate_score, b.rate_score) == 1 and min(a.rate_score, b.rate_score) <= 0.50:
+                    valid_pair = True
+
+            if pd.notna(a.experience_score) and pd.notna(b.experience_score):
+                if abs(a.experience_score - b.experience_score) >= 0.5 and rank_gap <= 3:
+                    valid_pair = True
+
+            pair = {
+                "profile_id": profile_id,
+                "job_1_id": a.job_id,
+                "job_2_id": b.job_id,
+            }
+            if valid_pair:
+                pairs.append(pair)
+            else:
+                remaining.append(pair)
+
+        pairs.extend(rng.sample(remaining, k=min(1, len(remaining))))
+
+    data.set_pairs(pairs)
+
+    return data
+
+
+
+
+
