@@ -45,7 +45,7 @@
   "use_stopwords": true,
   "model_name": "nomic-ai/nomic-embed-text-v1.5",
   "batch_size": 256,
-  "device": "cuda",
+  "device": "cpu",
   "api": "http://localhost:12176",
   "endpoints":
               [
