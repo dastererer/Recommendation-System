@@ -1,3 +1,7 @@
+import numpy as np
+
+from modules.mcda import skill_coverage, rate_score, experience_score, competition_score, rating_score, spend_score
+
 class ExLoader:
     def __init__(self, profile_examples, job_examples_1, job_examples_2):
         self.data = [
@@ -15,43 +19,45 @@ class ExLoader:
         return len(self.data)
 
 
-class Profiles:
-    def __init__(self, profiles):
-        self.data = [ {
-            "country": profile["country"],
-            "overview": profile["overview"],
-            "portfolio_count": profile["portfolio_count"],
-            "rate": profile["rate"],
-            "title": profile["title"],
-            "total_earnings": profile["total_earnings"],
-            "skills": profile["skills"],
-            "level": profile["level"]
-        } for profile in profiles ]
+class Data:
+    def __init__(self, profiles, jobs, candidates, avg_rating, spent_95):
+        self.profiles_data = {p["id"]: p for p in profiles}
+        self.jobs_data = {j["id"]: j for j in jobs}
+        self.criteria = []
+        self.pairs = []
 
-    def __iter__(self):
-        yield from self.data
+        for candidate in candidates:
+            profile = self.profiles_data[candidate["profile_id"]]
+            job = self.jobs_data[candidate["job_id"]]
 
-    def __len__(self):
-        return len(self.data)
+            self.criteria.append({
+                **candidate,
+                "coverage": skill_coverage(
+                    job_skills=job["skills"],
+                    freelancer_skills=profile["skills"],
+                ),
+                "rate_score": rate_score(
+                    job_rate=job["hour_rate"],
+                    expected_rate=profile["rate"],
+                ),
+                "experience_score": experience_score(
+                    job_experience=job["level"],
+                    freelancer_experience=profile["level"],
+                ),
+                "competition_score": competition_score(
+                    applicants_num_ass=job["applicants_num"]
+                ),
+                "rating_score": rating_score(
+                    job_rating=job["rating"],
+                    feedback_num=job["feedback_num"],
+                    avg_rating=avg_rating
+                ),
+                "spend_score": spend_score(
+                    spent_historical=job["spent"],
+                    spent_historical_95=spent_95
+                )
+            })
 
-class Jobs:
-    def __init__(self, profiles):
-        self.data = [{
-            "title": profile["title"],
-            "level": profile["level"],
-            "description": profile["description"],
-            "applicants": profile["applicants"],
-            "spent": profile["spent"],
-            "country": profile["country"],
-            "rating": profile["rate"],
-            "feedback_num": profile["feedback_num"],
-            "skills": profile["skills"],
-            "hour_rate": profile["hour_rate"],
-
-        } for profile in profiles]
-
-    def __iter__(self):
-        yield from self.data
-
-    def __len__(self):
-        return len(self.data)
+    def set_pairs(self, pairs):
+        self.pairs = pairs
+        return
