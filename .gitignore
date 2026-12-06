@@ -1,5 +1,6 @@
 # Generated datasets and retrieval artifacts
 data/processed/
+data/raw/
 artifacts/
 
 # Python / Jupyter
