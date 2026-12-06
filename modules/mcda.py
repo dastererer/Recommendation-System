@@ -100,40 +100,51 @@ def make_pairs(df_jobs, df_profiles, jobs_index, profile_embedding, metadata):
 
 
         for a, b in combinations(jobs, 2):
+            reasons = []
             rank_gap = b.rank - a.rank
             valid_pair = False
 
             if pd.notna(a.coverage) and pd.notna(b.coverage):
                 if rank_gap <= 5 and abs(a.coverage - b.coverage) >= 0.30:
                     valid_pair = True
+                    reasons.append("cvg")
 
                 if rank_gap >= 20 and b.coverage - a.coverage >= 0.30:
                     valid_pair = True
+                    reasons.append("cvg")
 
             if pd.notna(a.rate_score) and pd.notna(b.rate_score):
                 if rank_gap <= 3 and max(a.rate_score, b.rate_score) == 1 and min(a.rate_score, b.rate_score) <= 0.50:
                     valid_pair = True
+                    reasons.append("rate")
 
             if pd.notna(a.experience_score) and pd.notna(b.experience_score):
                 if abs(a.experience_score - b.experience_score) >= 0.5 and rank_gap <= 3:
                     valid_pair = True
+                    reasons.append("exp")
 
             if pd.notna(a.competition_score) and pd.notna(b.competition_score):
                 if rank_gap <= 3 and abs(a.competition_score - b.competition_score) >= 0.4 - 0.01:
                     valid_pair = True
+                    reasons.append("comp")
 
             if pd.notna(a.rating_score) and pd.notna(b.rating_score):
                 if b.rating_score - a.rating_score >= 0.06 and rank_gap >= 10:
                     valid_pair = True
+                    reasons.append("rating")
 
             if pd.notna(a.spend_score) and pd.notna(b.spend_score):
                 if b.spend_score - a.spend_score >= 0.40 and rank_gap >= 10:
                     valid_pair = True
+                    reasons.append("spend")
+
+            jobs_pair = [a.job_id, b.job_id]
 
             pair = {
                 "profile_id": profile_id,
-                "job_1_id": a.job_id,
-                "job_2_id": b.job_id,
+                "job_1_id": jobs_pair.pop(rng.randint(0, 1)),
+                "job_2_id": jobs_pair[0],
+                "reasons": reasons or ["random"]
             }
             if valid_pair:
                 pairs.append(pair)
