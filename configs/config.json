@@ -57,5 +57,7 @@
                 "/api/jobapplications",
                 "/api/jobapplications/job/{id}",
                 "/api/payments"
-              ]
+              ],
+
+  "model_name_judge": "hf.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF:UD-IQ2_XXS"
 }
