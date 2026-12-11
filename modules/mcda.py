@@ -2,7 +2,6 @@ import random
 
 import pandas as pd
 import numpy as np
-from pip._internal.models import candidate
 from itertools import combinations
 
 
@@ -24,6 +23,12 @@ EXPERIENCE_COMPATIBILITY = {
     },
 }
 
+LEVEL_TO_NUM = {
+    "junior": 0.0,
+    "mid": 1.0,
+    "senior": 2.0,
+}
+
 def skill_coverage(job_skills: np.ndarray, freelancer_skills: np.ndarray):
     if len(job_skills) == 0 or len(freelancer_skills) == 0:
         return None
@@ -31,21 +36,45 @@ def skill_coverage(job_skills: np.ndarray, freelancer_skills: np.ndarray):
     return len(intersection) / len(job_skills)
 
 
+def skill_jaccard(job_skills, freelancer_skills):
+    if len(job_skills) == 0 or len(freelancer_skills) == 0:
+        return None
+    job_set = set(job_skills)
+    prof_set = set(freelancer_skills)
+    union_len = len(job_set | prof_set)
+    return len(job_set & prof_set) / union_len if union_len > 0 else None
+
+
 def rate_score(job_rate: float | None, expected_rate: float | None) -> float | None:
-    if job_rate is None or expected_rate is None:
+    if pd.isna(job_rate) or pd.isna(expected_rate):
         return None
     if not (job_rate >= 0 and expected_rate > 0):
         return None
 
     return min(job_rate / expected_rate, 1.0)
 
+
+def rate_over_log(job_rate: float | None, expected_rate: float | None) -> float | None:
+    if pd.isna(job_rate) or pd.isna(expected_rate):
+        return None
+    if not (job_rate >= 0 and expected_rate > 0):
+        return None
+
+    return float(np.log1p(max(job_rate / expected_rate - 1.0, 0.0)))
+
 def competition_score(applicants_num_ass: int):
+    if pd.isna(applicants_num_ass):
+        return None
     return 1 - applicants_num_ass / 5
 
 def rating_score(job_rating: float, feedback_num: int, avg_rating: float=4.828):
+    if pd.isna(job_rating) or pd.isna(feedback_num):
+        return avg_rating / 5
     return ((feedback_num * job_rating) + (10 * avg_rating)) / (5 * (feedback_num + 10))
 
 def spend_score(spent_historical: float, spent_historical_95: float):
+    if pd.isna(spent_historical):
+        return None
     return min((np.log(1 + spent_historical))/(np.log(1 + spent_historical_95)), 1)
 
 def experience_score(job_experience: str, freelancer_experience: str):
